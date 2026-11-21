@@ -55,9 +55,10 @@ function [rhoRec, rhoHist] = FokkerPlanck(expParams)
 %           are at most 'maxInitFlucts'.
 %           Note that the fluctuations will be added to 'rho0' if it was
 %           specified without specifying 'rhoInitHist'.
-%       smoothNoise (logical scalar) - determines wether to use custom 
+%       smoothFlucts (logical scalar) - determines wether to use custom 
 %           smooth noise generator when creating initial history of
-%           densities.
+%           densities. (Takes longer than non-smooth, but it is noticable
+%           only for large gridDims and stepDelay)
 %
 %       MODEL:
 %       intRad (positive float) - radius of interactions between agents.
@@ -441,11 +442,11 @@ if historyObtained == false
     end
 
     % Smooth noise
-    if ~isfield(expParams, "smoothNoise") || ~isscalar(expParams.smoothNoise) || ...
-            ~islogical(expParams.smoothNoise)
-        smoothNoise = false;
+    if ~isfield(expParams, "smoothFlucts") || ~isscalar(expParams.smoothFlucts) || ...
+            ~islogical(expParams.smoothFlucts)
+        smoothFlucts = false;
     else
-        smoothNoise = expParams.smoothNoise;
+        smoothFlucts = expParams.smoothFlucts;
     end
 
     % Make default rho
@@ -453,11 +454,11 @@ if historyObtained == false
         rho = ones(N, 1) / volume; % integral should be 1
     end
     centralFreqs = 2 * [domainDims, (stepDelay + 1) * dt];
-    if smoothNoise
-        fprintf("Duplicating 'rho0' into 'rhoInitHist' and adding SMOOTH noise.\n\n")
+    if smoothFlucts
+        fprintf("Duplicating 'rho0' into 'rhoInitHist' and adding SMOOTH fluctuations.\n\n")
         [rho, rhoHist] = genRhoInitHistSmooth(maxInitFlucts, rho, gridDims, stepDelay, centralFreqs);
     else
-        fprintf("Duplicating 'rho0' into 'rhoInitHist' and adding NON-SMOOTH noise.\n\n")
+        fprintf("Duplicating 'rho0' into 'rhoInitHist' and adding NON-SMOOTH fluctuations.\n\n")
         [rho, rhoHist] = genRhoInitHist(maxInitFlucts, rho, stepDelay);
     end
 end

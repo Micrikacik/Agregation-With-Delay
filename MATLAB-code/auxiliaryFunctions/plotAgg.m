@@ -21,9 +21,9 @@ arguments
     x (:,:) double {mustBeFinite, mustBeNonempty, mustBeReal}
     theta (:,1) double {mustBeFinite, mustBeNonempty, mustBeReal, mustBeNonnegative} ...
         = zeros(size(x,1),1)
-    boundConds (1,1) string = ones(size(x,2),1)
+    boundConds (1,1) string = "Periodic"
     domainDims (1,:) double {mustBeFinite, mustBeReal, mustBePositive} ...
-        = "Periodic"
+        = ones(size(x,2),1)
 end
 
 N = size(x,1);

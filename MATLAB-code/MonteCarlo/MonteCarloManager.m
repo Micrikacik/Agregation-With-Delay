@@ -1,4 +1,4 @@
-function [] = MonteCarloManager(expParamsArray, folderPathFunc, filePostfixFunc, startGroup, endGroup, baseGroupSeed, overwrite, fileName)
+function [] = MonteCarloManager(expParamsArray, folderPathFunc, filePostfixFunc, startGroup, endGroup, randStreamSeed, overwrite, fileName)
 
 % expParamsArray (structure array) - contains parameters to the experiments
 % folderPathFunc & filePostfixFunc (function handle) - functions with 
@@ -14,9 +14,13 @@ arguments
     filePostfixFunc function_handle
     startGroup double {mustBeInteger, mustBePositive} = []
     endGroup double {mustBeInteger, mustBePositive} = []
-    baseGroupSeed (1,1) double {mustBePositive, mustBeInteger} = 10000
+    randStreamSeed (1,1) double {mustBePositive, mustBeInteger} = 1
     overwrite (1,1) logical = false
     fileName (1,1) string = "MCData"
+end
+
+if endGroup < startGroup
+    error("endGroup must be greater than or equal to startGroup.");
 end
 
 for i_exp = 1:length(expParamsArray)
@@ -72,7 +76,7 @@ fprintf("Group count: %i\n\n", groupCount)
 fprintf("Pool size: %i\n\n", poolsize)
 fprintf("Number of Monte Carlo simulations in THIS batch for each experiment parameter: %i\n\n", ...
     (endGroup - startGroup + 1) * poolsize)
-fprintf("Group seed: %i\n\n", baseGroupSeed)
+fprintf("RandStream seed: %i\n\n", randStreamSeed)
 fprintf("Overwrite: %i\n\n", overwrite)
 fprintf("File name: %s\n\n", fileName)
 
@@ -87,6 +91,8 @@ for i_exp = 1:length(expParamsArray)
     end
 end
 
+streamConst = parallel.pool.Constant(@() RandStream("threefry", "Seed", randStreamSeed));
+
 % Divide the run into groups, which have the same size as there is workers,
 % to be able to save a part of the results as soon as possible
 for group = startGroup:endGroup
@@ -95,23 +101,17 @@ for group = startGroup:endGroup
         expParams = expParamsArray(i_exp);
         postfix = filePostfixFunc(expParams, i_exp) + "_" + MCGroupFilePostfix(group);
         expParams.expTitle = postfix;
-        
-        if baseGroupSeed >= poolsize
-            groupSeed = (group-1) * baseGroupSeed;
-            % Run parallel simulations with groupSeed
-            [results, time] = MonteCarlo(expParams, poolsize, groupSeed);
-        else
-            % Run parallel simulations without groupSeed
-            [results, time] = MonteCarlo(expParams, poolsize);
-        end
+
+        [results, time] = MonteCarlo(expParams, poolsize, (group - 1) * poolsize, streamConst);
 
         folderPath = folderPathFunc(expParams, i_exp);
-        filePath = MCFilePath(folderPath,fileName,postfix);
+        filePath = MCFilePath(folderPath, fileName, postfix);
 
-        if isfile(filePath) && (overwrite == false)
+        while isfile(filePath) && (overwrite == false)
             fprintf("File on path \n%s \nalready exists, and overwriting is not allowed. Saving as 'DUPLICATE'.\n\n", filePath)
             filePath = MCFilePath(folderPath,"DUPLICATE_" + fileName,postfix);
         end
+
         save(filePath, 'results', 'expParams', "time");
     end
 end
