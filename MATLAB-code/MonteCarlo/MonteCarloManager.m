@@ -14,7 +14,7 @@ arguments
     filePostfixFunc function_handle
     startGroup double {mustBeInteger, mustBePositive} = []
     endGroup double {mustBeInteger, mustBePositive} = []
-    randStreamSeed (1,1) double {mustBePositive, mustBeInteger} = 1
+    randStreamSeed (1,1) double {mustBePositive, mustBeInteger} = []
     overwrite (1,1) logical = false
     fileName (1,1) string = "MCData"
 end
@@ -64,6 +64,11 @@ else
     groupCount = endGroup + 1 - startGroup;
 end
 
+% Set default seed
+if isempty(randStreamSeed)
+    randStreamSeed = 0;
+end
+
 fprintf("Experiment parameters (values will be displayed when simulations start):\n")
 disp(expParamsArray)
 fprintf("Folder path function:\n")
@@ -91,6 +96,7 @@ for i_exp = 1:length(expParamsArray)
     end
 end
 
+% Create stream for parfor
 streamConst = parallel.pool.Constant(@() RandStream("threefry", "Seed", randStreamSeed));
 
 % Divide the run into groups, which have the same size as there is workers,
