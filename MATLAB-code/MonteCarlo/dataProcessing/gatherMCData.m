@@ -29,6 +29,8 @@ for i_exp = 1:count
     postfix = filePostfixFunc(params, i_exp);
     file = MCFilePath(folder, fileName, postfix);
 
+    file
+
     results = load(file).results;
 
     if nMC > length(results)

@@ -434,7 +434,7 @@ if historyObtained == false
     if ~isfield(expParams, "maxInitFlucts") || ~isscalar(expParams.maxInitFlucts) || ...
             ~IsAllPosReal(expParams.maxInitFlucts)
         fprintf("maxInitFlucts - Either no or wrong value for the maximal initial fluctuations.\n")
-        maxInitFlucts = 1e-3;           % default maximal initial fluctuations
+        maxInitFlucts = 1e-2;           % default maximal initial fluctuations
         fprintf("Setting maxInitFlucts = %.3e.\n\n", maxInitFlucts)
     else 
         maxInitFlucts = double(expParams.maxInitFlucts);

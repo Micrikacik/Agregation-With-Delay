@@ -1,28 +1,24 @@
 
 if isempty(gcp('nocreate'))
-    parpool(14);
+    parpool(7);
 end
 
 p = gcp("nocreate");
 
-[pars,fn1,fn2] = makeDelayExpsParamsFP(2,30:30:420);
+[pars,fn1,fn2] = makeDelayExpsParamsFP(2,240:30:420);
 results = cell(1,length(pars));
-
-% rho0AndInitHist = genRhoInitHistSmooth(1e-3,ones(10000,1),[100,100],100001,[2,2,2*100001*1e-3]);
-% rho0AndInitHist = reshape(rho0AndInitHist, [100,100,100001]);
-% 
-% for i = 1:length(pars)
-%     expParams = pars(i);
-%     pars(i).rhoInitHist = rho0AndInitHist(:,:,2:expParams.stepDelay + 1);
-%     pars(i).rho0 = rho0AndInitHist(:,:,1);
-% end
+times = zeros(1,length(pars));
 
 group = 0;
 
 while group * p.NumWorkers < length(pars)
     parfor i = (group * p.NumWorkers + 1):((group+1) * p.NumWorkers)
         expParams = pars(i);
-        results{i} = FokkerPlanck(expParams)
+        tic
+        res = struct();
+        [res.rhoRec, res.rhoHist] = FokkerPlanck(expParams);
+        results{i} = res;
+        times(i) = toc;
     end
     
     for i = (group * p.NumWorkers + 1):((group+1) * p.NumWorkers)
@@ -33,7 +29,8 @@ while group * p.NumWorkers < length(pars)
             mkdir(folder)
         end
         result = results{i};
-        save(FPFilePath(folder,"FPData",postfix), "result", "expParams")
+        time = times(i);
+        save(FPFilePath(folder,"FPData",postfix), "result", "expParams", "time")
     end
     group = group + 1;
 end

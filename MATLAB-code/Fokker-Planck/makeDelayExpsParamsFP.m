@@ -15,7 +15,6 @@ stepCount = 1e+6;
 
 baseParams = struct( ...
         "rngSeed", 1, ...
-        ...% No random generator settings controll
         ...% No initial density controll
         ...% Default gridDims
         "d", d, ...% FIXED

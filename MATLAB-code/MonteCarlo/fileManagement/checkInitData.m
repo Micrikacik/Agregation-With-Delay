@@ -4,7 +4,7 @@
 
 fileName = "MCData";
 
-[params, folderPathFunc, filePostfixFunc] = makeDelayExpsParams(2,0:30:90,"Reaction");
+[params, folderPathFunc, filePostfixFunc] = makeDelayExpsParams(1,60,"Inner");
 
 totalSame = 0;
 

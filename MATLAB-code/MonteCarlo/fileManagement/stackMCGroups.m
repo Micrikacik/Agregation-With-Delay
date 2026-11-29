@@ -79,6 +79,9 @@ for i_exp = 1:count
                             results         ];
 
         fprintf("Finished group %i.\n",group)
+        fprintf("It had %i results.\n",length(results))
+        fprintf("\n")
+
         if finiteGroup
             waitbar(group / endGroup, wBar, wString)
         end
