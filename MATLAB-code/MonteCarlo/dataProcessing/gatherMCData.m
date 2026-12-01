@@ -1,10 +1,10 @@
-function xData = gatherMCData(expsParams, folderPathFunc, filePostfixFunc, nMC, iRec, fileName)
+function xData = gatherMCData(expParamsArray, folderPathFunc, filePostfixFunc, nMC, iRec, fileName)
 
 % TODO
 % iRec (positive integer or -1) - index of the record to gather
 
 arguments
-    expsParams (:,1) struct
+    expParamsArray (:,1) struct
     folderPathFunc function_handle
     filePostfixFunc function_handle
     nMC (1,1) double {mustBeInteger, mustBePositive}
@@ -12,10 +12,10 @@ arguments
     fileName (1,1) string = "MCData"
 end
 
-count = length(expsParams);
+count = length(expParamsArray);
 % There might be different values of N or d
-maxN = max([expsParams.N]);
-maxd = max([expsParams.d]);
+maxN = max([expParamsArray.N]);
+maxd = max([expParamsArray.d]);
 
 % Preallocate matrix
 xData = zeros(maxN, maxd, nMC, count);
@@ -24,9 +24,9 @@ wString = "Gathering data ...";
 wBar = waitbar(0, wString);
 
 for i_exp = 1:count
-    params = expsParams(i_exp);
-    folder = folderPathFunc(params, i_exp);
-    postfix = filePostfixFunc(params, i_exp);
+    expParams = expParamsArray(i_exp);
+    folder = folderPathFunc(expParams, i_exp);
+    postfix = filePostfixFunc(expParams, i_exp);
     file = MCFilePath(folder, fileName, postfix);
 
     file
@@ -47,7 +47,7 @@ for i_exp = 1:count
             index = mod(iRec - 1, len) + 1;
         end
 
-        xData(1:params.N, 1:params.d, i_sim, i_exp) = results(i_sim).xRec(:,:,index);
+        xData(1:expParams.N, 1:expParams.d, i_sim, i_exp) = results(i_sim).xRec(:,:,index);
     end
 
     waitbar(i_exp / count, wBar, wString)

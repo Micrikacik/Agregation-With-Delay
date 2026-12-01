@@ -1,25 +1,22 @@
-function [results, time] = MonteCarlo(expParams, nMC, simBaseIndex, streamConst)
+function [results, time] = MonteCarlo(expParams, nMC, baseSeed)
 
 % expParams - Parameters used as input to aggWithDelaySpeedup.m
 % nMC - Number of Monte Carlo simulations.
-% simBaseIndex - base index of the simulations runned on the workers,
-%   simulation index will be index = simBaseIndex + parfor_index
+% baseSeed - Number to which the worker index is added (baseSeed + i) and
+%   the result is used as the seed for rng in the worker as rng(baseSeed + i). 
+%   If 'baseSeed = []', then rng(baseSeed + i) is not used in the worker.
 
 arguments
-    expParams 
-    nMC 
-    simBaseIndex
-    streamConst parallel.pool.Constant
+    expParams struct
+    nMC (1,1) double {mustBePositive, mustBeFinite, mustBeInteger}
+    baseSeed double {mustBeNonnegative, mustBeFinite, mustBeInteger, mustBeScalarOrEmpty} = []
 end
 
-if isfield(expParams,"rngSetts") || isfield(expParams,"rngSeed")
-    fprintf("There are rng settings present in experiment parameters! We shall remove them.")
-    if isfield(expParams,"rngSetts")
-        expParams = rmfield(expParams, 'rngSetts');
-    end
-    if isfield(expParams,"rngSeed")
-        expParams = rmfield(expParams, 'rngSeed');
-    end
+rngFields = {'rngSetts', 'rngSeed'};
+existingFields = intersect(rngFields, fieldnames(expParams));
+
+if ~isempty(existingFields)
+    expParams = rmfield(expParams, existingFields);
 end
 
 results = struct( ...
@@ -32,14 +29,13 @@ results = struct( ...
 tic
 parfor i = 1:nMC
     params = expParams;
-    params.expTitle = params.expTitle + sprintf("_sim%i", simBaseIndex + i);
+    params.expTitle = string(params.expTitle) + sprintf("_worker%i", i);
 
-    stream = streamConst.Value;
-    stream.Substream = simBaseIndex + i;
+    if ~isempty(baseSeed)
+        params.rngSeed = baseSeed + i; % Set the seed for the worker
+    end
 
-    RandStream.setGlobalStream(stream);
-    
-    [xRec, thetaRec, thetaOccur, xHist] = aggWithDelaySpeedup(params); % the random simulation
+    [xRec, thetaRec, thetaOccur, xHist] = aggWithDelaySpeedup(params);
     results(i) = struct("xRec", xRec, "thetaRec", thetaRec, "thetaOccur", thetaOccur, "xHist", xHist);
 end
 time = toc;
