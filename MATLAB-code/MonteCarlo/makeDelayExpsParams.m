@@ -17,16 +17,18 @@ stepCount = 1e+6;
 baseParams = struct( ...
         ...% No rng controll
         ...% No random generator settings controll
-        ...% No initial position controll
+        ...% Default domainDims (all 1)
+        ...% No initial positions controll
+        ...% No initial history of positions controll
         "N", 400, ...% FIXED
         "d", d, ...% FIXED
-        ...% Default intRad
-        ...% Default boundConds
-        "stepCount", stepCount, ...% FIXED
+        "intRad", getIntRad(d), ...% FIXED
+        "rd", 1, ... % FIXED
+        "boundConds", "Periodic", ...% FIXED
         "dt", 1e-3, ...% FIXED
-        "delayType", delayType, ...% FIXED
+        "stepCount", stepCount, ...% FIXED
         ...% VARIABLE step delay - will be set later to make multiple expParams
-        ...% No initial history controll
+        "delayType", delayType, ...% FIXED
         "waitForConf", false, ...% FIXED
         "stepPlotMod", -1, ...% FIXED
         ...% No agent marking
@@ -35,33 +37,40 @@ baseParams = struct( ...
         "recInitStep", true, ...% FIXED
         ...% Same rec mod for theta as for x
         ...% Record initial theta if recording initial x
-        "thetaOccurMod", 1 ...
+        "thetaOccurMod", 1 ...% FIXED
+        ...% No video
         ...% No experiment title
     );
 
-expsParams = struct( ...
-        "N", cell(length(stepDelays), 1), ... % Set the length of the structure array
-        "d", [], ...
-        "stepCount", [], ...
-        "dt", [], ...
-        "delayType", [], ...
-        "waitForConf", [], ...
-        "stepPlotMod", [], ...
-        "stepRecMod", [], ...
-        "recInitStep", [], ...
-        "thetaOccurMod", [] ...
-    );
+expsParams = repmat(baseParams, numel(stepDelays), 1);
 
-% Set all base expParams
-for i = 1:length(stepDelays)
-    expsParams(i) = baseParams;
+for i = 1:numel(stepDelays)
+    expsParams(i).stepDelay = stepDelays(i);
 end
 
-% Set step delays
-for i = 1:length(stepDelays)
-    stepDelay = stepDelays(i);
-    expsParams(i).stepDelay = stepDelay;
-end
+% expsParams = struct( ...
+%         "N", cell(length(stepDelays), 1), ... % Set the length of the structure array
+%         "d", [], ...
+%         "stepCount", [], ...
+%         "dt", [], ...
+%         "delayType", [], ...
+%         "waitForConf", [], ...
+%         "stepPlotMod", [], ...
+%         "stepRecMod", [], ...
+%         "recInitStep", [], ...
+%         "thetaOccurMod", [] ...
+%     );
+% 
+% % Set all base expParams
+% for i = 1:length(stepDelays)
+%     expsParams(i) = baseParams;
+% end
+% 
+% % Set step delays
+% for i = 1:length(stepDelays)
+%     stepDelay = stepDelays(i);
+%     expsParams(i).stepDelay = stepDelay;
+% end
 
 folderPathFunc = @(expParams,i_exp) MCFolderPath(expParams.delayType, expParams.d, expParams.stepDelay);
 filePostfixFunc = @(expParams,i_exp) MCFilePostfix(expParams.delayType, expParams.d, expParams.stepDelay);
