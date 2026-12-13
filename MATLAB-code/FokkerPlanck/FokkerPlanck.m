@@ -678,6 +678,9 @@ if intRadTol <= 0
 end
 
 % Normalization multiplier
+if intRad >= min(domainDims) / 2
+    error("int rad is too small")
+end
 dbv = discretizedBallVolume(intRadTol, dDim);
 
 if ~isscalar(dbv) || ~isfinite(dbv) || dbv <= 0
@@ -760,7 +763,6 @@ end
 
 function plotSimStep(rho, rhoDelayed, t)
     maxPlot = max(maxPlot, max(rho) * getMaxPlotMultip());
-    title(sprintf("T = %d", t))
     switch d
         case 1
             if isempty(h1) || isempty(h2)

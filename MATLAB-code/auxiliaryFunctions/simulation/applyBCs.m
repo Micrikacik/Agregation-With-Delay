@@ -33,10 +33,14 @@ switch boundConds
         % No BCs
     case "Periodic"
         % Periodic BCs
-        x = mod(x, domainDims);
+        while any(x < 0, "all") || any(x >= domainDims, "all")
+            x = mod(x, domainDims);
+        end
     case "Reflective"
         % Reflective BCs (local)
-        x = domainDims - abs(domainDims - abs(x));
+        while any(x < 0, "all") || any(x >= domainDims, "all")
+            x = domainDims - abs(domainDims - abs(x));
+        end
     otherwise
         error('Invalid boundary conditions.');
 end

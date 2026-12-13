@@ -6,7 +6,7 @@ arguments
     make = false
 end     
 
-folderPath = sprintf("Fokker-Planck/%iD/stepDelay%i", d, stepDelay);
+folderPath = sprintf("FokkerPlanck/%iD/stepDelay%i", d, stepDelay);
 if make && ~exist(folderPath,"dir")
     mkdir(folderPath)
 end

@@ -1,4 +1,4 @@
-function plotAgg(x, theta, boundConds, domainDims)
+function plotAgg(x, theta, newFigure, boundConds, domainDims)
 
 % Plots the agents in a new figure and highligts agregation.
 %
@@ -21,6 +21,7 @@ arguments
     x (:,:) double {mustBeFinite, mustBeNonempty, mustBeReal}
     theta (:,1) double {mustBeFinite, mustBeNonempty, mustBeReal, mustBeNonnegative} ...
         = zeros(size(x,1),1)
+    newFigure (1,1) logical = true
     boundConds (1,1) string = "Periodic"
     domainDims (1,:) double {mustBeFinite, mustBeReal, mustBePositive} ...
         = ones(size(x,2),1)
@@ -67,7 +68,9 @@ clus_idx = idx > 0;
 maxDistColors = maxdistcolor(max_idx_or_0 + 1);
 colors = idxMap(maxDistColors(1:end-1,:), maxDistColors(end,:), idx);
 
-figure
+if newFigure
+    figure
+end
 
 switch d
     case 1

@@ -110,6 +110,7 @@ clustFreePercPlot.lineWidth = 2;
 clustFreePercPlot.marker = '.';
 clustFreePercPlot.markerSize = 30;
 percMargin = 0.05;
+minMarginDiff = 0.2;
 
 % Make new figure
 figure
@@ -243,9 +244,14 @@ function [] = setAxis(data)
     end
 
     diff = upper - lower;
-    upper = upper + percMargin * diff;
-    lower = lower - percMargin * diff;
-
+    if abs(diff) < minMarginDiff
+        upper = upper + minMarginDiff;
+        lower = lower - minMarginDiff;
+    else
+        upper = upper + percMargin * diff;
+        lower = lower - percMargin * diff;
+    end
+    
     % Set the axes
     axis([0, MCCount+1, lower, upper])
 

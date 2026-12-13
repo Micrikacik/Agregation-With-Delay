@@ -1,4 +1,4 @@
-function [expsParams, folderPathFunc, filePostfixFunc] = makeDelayExpsParamsFP(d, stepDelays)
+function [expsParams, folderPathFunc, filePostfixFunc] = makeDelayExpsParamsFP(d, stepDelays, rngSeeds)
 
 % d - dimension
 % stepDelays - vector of step delays
@@ -9,12 +9,13 @@ function [expsParams, folderPathFunc, filePostfixFunc] = makeDelayExpsParamsFP(d
 arguments
     d
     stepDelays
+    rngSeeds = []
 end
 
 stepCount = 1e+6;
 
 baseParams = struct( ...
-        "rngSeed", 1, ...
+        ...% No rng seed
         ...% No initial density controll
         ...% Default gridDims
         "d", d, ...% FIXED
@@ -32,27 +33,22 @@ baseParams = struct( ...
         ...% No experiment title
     );
 
-expsParams = struct( ...
-        "rngSeed", [], ...
-        "d", cell(length(stepDelays), 1), ... % Set the length of the structure array
-        "stepCount", [], ...
-        "dt", [], ...
-        "waitForConf", [], ...
-        "stepPlotMod", [], ...
-        "stepRecMod", [], ...
-        "recInitStep", [] ...
-    );
+expsParams = repmat(baseParams, numel(stepDelays), 1);
 
-% Set all base expParams
-for i = 1:length(stepDelays)
-    expsParams(i) = baseParams;
+delayCount = numel(stepDelays);
+for i = 1:delayCount
+    expsParams(i).stepDelay = stepDelays(i);
 end
 
-% Set step delays
-for i = 1:length(stepDelays)
-    stepDelay = stepDelays(i);
-    expsParams(i).stepDelay = stepDelay;
+if ~isempty(rngSeeds)
+    rngCount = numel(rngSeeds);
+    expsParams = repelem(expsParams, rngCount);
+    for i = 1:delayCount
+        for j = 1:rngCount
+            expsParams((i-1) * rngCount + j).rngSeed = rngSeeds(j);
+        end
+    end
 end
 
 folderPathFunc = @(expParams, i_exp) FPFolderPath(expParams.d, expParams.stepDelay);
-filePostfixFunc = @(expParams, i_exp) FPFilePostfix(expParams.d, expParams.stepDelay);
+filePostfixFunc = @(expParams, i_exp) FPFilePostfix(expParams.d, expParams.stepDelay) + sprintf("_rng%i", expParams.rngSeed);

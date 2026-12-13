@@ -32,7 +32,7 @@ arguments
     plotData (1,1) logical = true
     volume (1,1) double {mustBePositive} = 1;
     epsilon (1,1) double {mustBePositive} = getIntRad(size(xData,2))
-    minpts (1,1) double {mustBePositive, mustBeInteger} = getMinClusterSize(400, 2, volume) %getMinClusterSize(size(xData, 1), size(xData, 2), volume)
+    minpts (1,1) double {mustBePositive, mustBeInteger} = getMinClusterSize(size(xData, 1), size(xData, 2), volume)
     distFunc (1,1) function_handle = @(x) torusDistances(x)
 end
 

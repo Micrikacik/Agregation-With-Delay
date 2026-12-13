@@ -655,7 +655,7 @@ if stepPlotMod > 0
     hold off
     DSqrd = getDistsSqrd(x,x);
     theta = getTheta(DSqrd);
-    plotSimStep(theta)
+    plotSimStep(theta, 0)
 end
 
 
@@ -847,7 +847,7 @@ for t = 1:stepCount
     if stepPlotMod > 0 && mod(t, stepPlotMod) == 0
         DSqrd = getDistsSqrd(x,x);
         theta = getTheta(DSqrd);
-        plotSimStep(theta)
+        plotSimStep(theta, t)
     end
 
     % Record simulation step
@@ -859,23 +859,25 @@ for t = 1:stepCount
     end
 end
 
-function plotSimStep(theta)
-    f = [];
+function plotSimStep(theta, t)
     switch d
         case 1
             maxPlot = max(maxPlot, max(theta) * getMaxPlotMultip());
             scatter(x(:,1), theta, getPointSize()^2, scatterColors, '.');
             axis([0 domainDims(1) 0 1]);
-            f = getframe;
         case 2
             scatter(x(:,1), x(:,2), getPointSize()^2, scatterColors, '.'); 
             axis([0 domainDims(1) 0 domainDims(2)]);
-            f = getframe;
         case 3
             scatter3(x(:,1), x(:,2), x(:,3), getPointSize()^2, scatterColors, '.');
             axis([0 domainDims(1) 0 domainDims(2) 0 domainDims(3)]);
-            f = getframe;
+        otherwise
+            error('Dimension d = %.i not implemented.', d);
     end
+    
+    title(sprintf("T = %d", t * dt))
+
+    f = getframe;
 
     if recordVideo && ~isempty(f)
         writeVideo(vidWrit,f)

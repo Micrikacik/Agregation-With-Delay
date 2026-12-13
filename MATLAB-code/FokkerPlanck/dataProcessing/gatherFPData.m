@@ -40,6 +40,9 @@ for i_exp = 1:count
     end
 
     gridDims = size(rhoRec, 1:(dp1-1));
+    if isscalar(gridDims)
+        gridDims = [gridDims, 1];
+    end
     rhoRec = reshape(rhoRec, [prod(gridDims), recStepCount]);
     rhoRec = rhoRec(:, index);
     rhoRec = reshape(rhoRec, gridDims);

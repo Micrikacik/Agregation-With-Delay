@@ -1,4 +1,4 @@
-function rhoData = rhoCell2RhoData(N, rhoCell, dDim, nS)
+function rhoData = rhoCell2RhoData(rhoCell, dDim, N, nS)
 
 d = numel(dDim);
 nExp = numel(rhoCell);

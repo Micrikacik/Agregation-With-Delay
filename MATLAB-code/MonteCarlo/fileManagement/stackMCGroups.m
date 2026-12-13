@@ -42,6 +42,8 @@ for i_exp = 1:count
     while true
         postfix = filePostfixFunc(params, i_exp) + "_" + MCGroupFilePostfix(group);
         filePath = MCFilePath(folderPath, fileName, postfix);
+        
+        filePath
 
         if ~isfile(filePath) || (finiteGroup && group > endGroup)
             break
