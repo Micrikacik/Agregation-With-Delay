@@ -42,7 +42,7 @@ end
 
 if ~isempty(rngSeeds)
     rngCount = numel(rngSeeds);
-    expsParams = repelem(expsParams, rngCount);
+    expsParams = repelem(expsParams, rngCount, 1);
     for i = 1:delayCount
         for j = 1:rngCount
             expsParams((i-1) * rngCount + j).rngSeed = rngSeeds(j);
@@ -51,4 +51,8 @@ if ~isempty(rngSeeds)
 end
 
 folderPathFunc = @(expParams, i_exp) FPFolderPath(expParams.d, expParams.stepDelay);
-filePostfixFunc = @(expParams, i_exp) FPFilePostfix(expParams.d, expParams.stepDelay) + sprintf("_rng%i", expParams.rngSeed);
+if isempty(rngSeeds)
+    filePostfixFunc = @(expParams, i_exp) FPFilePostfix(expParams.d, expParams.stepDelay);
+else
+    filePostfixFunc = @(expParams, i_exp) FPFilePostfix(expParams.d, expParams.stepDelay) + sprintf("_rng%i", expParams.rngSeed);
+end

@@ -1,12 +1,12 @@
-function plotAgg(x, theta, newFigure, boundConds, domainDims)
+function plotAgg(x, intRad, newFigure, boundConds, domainDims)
 
 % Plots the agents in a new figure and highligts agregation.
 %
 % INPUT:
 %   x (float matrix) - matrix of positions.
 %       x(i,:) - position (float vector) in d-dim of the i-th agent.
-%   theta (float nonnegative vector) - vector of densities 'theta'
-%       corresponding to the agents with positions in rows of 'x'.
+%   intRad TODO
+%   newFigure TODO
 %   boundConds (string) - type of the boundary conditions.
 %       Must be one of the following strings:
 %           "NoBoundary"
@@ -19,8 +19,8 @@ function plotAgg(x, theta, newFigure, boundConds, domainDims)
 
 arguments
     x (:,:) double {mustBeFinite, mustBeNonempty, mustBeReal}
-    theta (:,1) double {mustBeFinite, mustBeNonempty, mustBeReal, mustBeNonnegative} ...
-        = zeros(size(x,1),1)
+    intRad (1,1) double {mustBeFinite, mustBeNonempty, mustBeReal, mustBePositive} ...
+        = getIntRad(size(x,2))
     newFigure (1,1) logical = true
     boundConds (1,1) string = "Periodic"
     domainDims (1,:) double {mustBeFinite, mustBeReal, mustBePositive} ...
@@ -32,9 +32,6 @@ d = size(x,2);
 
 if d > 3
     error("Dimension %i not supported for plots.", d)
-end
-if ~isequal(size(theta), [N,1])
-    error("Input 'theta' has wrong size, which does not correspond to 'x'.")
 end
 if d ~= length(domainDims)
     error("Input 'domainDims' has wrong size, which does not correspond to 'x'.")
@@ -55,7 +52,7 @@ switch boundConds
         dists = distances(x);
 end
 
-epsilon = getIntRad(d);
+epsilon = intRad;
 minpts = getMinClusterSize(N, d, volume);
         
 %identify clusters
@@ -74,6 +71,7 @@ end
 
 switch d
     case 1
+        theta = computeIntRadTheta(x, intRad, volume, boundConds);
         hold on
         scatter(x(clus_idx,1), theta(clus_idx), getPointSize()^2, colors(clus_idx,:), ".")
         scatter(x(out_idx,1), theta(out_idx), getPointSize()^2, colors(out_idx,:), "x", 'LineWidth', 3)

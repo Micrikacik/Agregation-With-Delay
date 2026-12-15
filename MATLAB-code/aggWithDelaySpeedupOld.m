@@ -675,7 +675,7 @@ if stepPlotMod ~= -2
 
     fprintf("----------------------------------\n\n")
     fprintf("Plotting agregation groups.\n\n")
-    plotAgg(x,theta,boundConds)
+    plotAgg(x,intRad,boundConds)
 end
 
 end

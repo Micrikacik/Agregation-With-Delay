@@ -1,11 +1,18 @@
 
 % Setup before run:
 d = 1;
-stepDelays = 0:30:180;
-rngSeeds = 2:10;
-poolsize = 7;
+stepDelays = 90;
+rngSeeds = 10;
+poolsize = 8;
 
 [pars,fn1,fn2] = makeDelayExpsParamsFP(d, stepDelays, rngSeeds);
+
+stepDelays = 120;
+rngSeeds = 2:8;
+pars2 = makeDelayExpsParamsFP(d, stepDelays, rngSeeds);
+
+pars = [pars; pars2];
+
 results = cell(numel(pars), 1);
 times = zeros(numel(pars), 1);
 
@@ -46,7 +53,12 @@ for startIdx = 1:W:N
         result = results{i};
         time = times(i);
 
-        save(FPFilePath(folder, "FPData", postfix), ...
+        name = "FPData";
+        while isfile(FPFilePath(folder, "FPData", postfix))
+            name = "DUPLICATE_" + name;
+        end
+
+        save(FPFilePath(folder, name, postfix), ...
              "result", "expParams", "time");
     end
 end

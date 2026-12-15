@@ -1,4 +1,4 @@
-function rhoCell = gatherFPData(expParamsArray, folderPathFunc, filePostfixFunc, iRec, fileName)
+function rhoCellArray = gatherFPData(expParamsArray, folderPathFunc, filePostfixFunc, iRec, fileName)
 
 % TODO
 % iRec (positive integer or -1) - index of the record to gather
@@ -14,7 +14,10 @@ end
 count = length(expParamsArray);
 
 % Preallocate cell
-rhoCell = cell(count, 1);
+rhoCellArray = cell(count, 1);
+for i = 1:count
+    rhoCellArray{i} = cell(0);
+end
 
 wString = "Gathering data ...";
 wBar = waitbar(0, wString);
@@ -27,27 +30,34 @@ for i_exp = 1:count
 
     file
 
-    result = load(file).result;
+    resultArray = load(file).result;
 
-    rhoRec = result.rhoRec;
-    dp1 = ndims(rhoRec);
+    for j_res = 1:numel(resultArray)
 
-    recStepCount = size(rhoRec, dp1);
-    if iRec == -1
-        index = recStepCount;
-    else
-        index = mod(iRec - 1, recStepCount) + 1;
+        result = resultArray(j_res);
+        rhoRec = result.rhoRec;
+        dp1 = ndims(rhoRec);
+    
+        recStepCount = size(rhoRec, dp1);
+        if iRec == -1
+            index = recStepCount;
+        else
+            index = mod(iRec - 1, recStepCount) + 1;
+        end
+    
+        gridDims = size(rhoRec, 1:(dp1-1));
+        if isscalar(gridDims)
+            gridDims = [gridDims, 1];
+        end
+        rhoRec = reshape(rhoRec, [prod(gridDims), recStepCount]);
+        rhoRec = rhoRec(:, index);
+        rhoRec = reshape(rhoRec, gridDims);
+    
+        rhoCell = rhoCellArray{i_exp};
+        rhoCell(end + 1) = {rhoRec};
+        rhoCellArray{i_exp} = rhoCell;
+        
     end
-
-    gridDims = size(rhoRec, 1:(dp1-1));
-    if isscalar(gridDims)
-        gridDims = [gridDims, 1];
-    end
-    rhoRec = reshape(rhoRec, [prod(gridDims), recStepCount]);
-    rhoRec = rhoRec(:, index);
-    rhoRec = reshape(rhoRec, gridDims);
-
-    rhoCell{i_exp} = rhoRec;
 
     waitbar(i_exp / count, wBar, wString)
 end

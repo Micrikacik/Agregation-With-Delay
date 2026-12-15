@@ -602,13 +602,9 @@ fprintf("----------------------------------\n\n")
 fprintf("Simulation finished.\n\n")
 
 if stepPlotMod ~= -2
-    % We need to update theta for the last plot
-    D = getDists(x,x);
-    theta = getTheta(D);
-
     fprintf("----------------------------------\n\n")
     fprintf("Plotting agregation groups.\n\n")
-    plotAgg(x,theta./(W_max*volume),boundConds,domainDims)
+    plotAgg(x,intRad,boundConds,domainDims)
 end
 
 end

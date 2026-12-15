@@ -991,13 +991,9 @@ end
 
 % Plot aggregation
 if plotLastAgg
-    % We need to update theta for the last plot
-    DSqrd = getDistsSqrd(x,x);
-    theta = getTheta(DSqrd);
-
     fprintf(outputDivider())
     fprintf("Plotting agregation groups.\n\n")
-    plotAgg(x, theta * W_norm / volume, boundConds, domainDims)
+    plotAgg(x, intRad, boundConds, domainDims)
 end
         
 
