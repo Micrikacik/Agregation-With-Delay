@@ -1,22 +1,30 @@
 function [expsParams, folderPathFunc, filePostfixFunc] = makeDelayExpsParamsFP(d, stepDelays, rngSeeds)
 
-% d - dimension
-% stepDelays - vector of step delays
-% delayType - delay type
-% nMC - number of Monte Carlo simulations
-% fileName - file name
+% Creates the parameters together with folder and file postfix function
+% handles based on input.
+%
+% INPUT:
+%   d (positive integer scalar) - dimension.
+%   stepDelays (nonnegative integer vector) - vector of step delays.
+%   rngSeeds (nonnegative integer vector) - vector of rngSeeds. Output
+%       function handles depend on whether this value is specified or not (is
+%       empty)
 
 arguments
-    d
-    stepDelays
-    rngSeeds = []
+    d (1,1) double {mustBeInteger, mustBePositive, mustBeFinite}
+    stepDelays double {mustBeInteger, mustBeNonnegative, mustBeFinite, mustBeVector}
+    rngSeeds double {mustBeInteger, mustBeNonnegative, mustBeFinite} = []
 end
 
-stepCount = 1e+6;
+if ~isempty(rngSeeds) && ~isvector(rngSeeds)
+    error("'rngSeeds' must be a vector")
+end
+
+stepCount = 1e+1;
 
 baseParams = struct( ...
         ...% No rng seed
-        ...% No initial density controll
+        ...% No initial density control
         ...% Default gridDims
         "d", d, ...% FIXED
         ...% Default intRad
@@ -33,9 +41,9 @@ baseParams = struct( ...
         ...% No experiment title
     );
 
-expsParams = repmat(baseParams, numel(stepDelays), 1);
-
 delayCount = numel(stepDelays);
+expsParams = repmat(baseParams, delayCount, 1);
+
 for i = 1:delayCount
     expsParams(i).stepDelay = stepDelays(i);
 end

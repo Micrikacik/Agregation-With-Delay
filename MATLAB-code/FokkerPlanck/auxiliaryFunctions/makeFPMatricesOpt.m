@@ -1,15 +1,34 @@
-function [A, distM] = makeFPMatricesOpt(gridDims, boundConds, domainDims, stencil)
+function [A, distM] = makeFPMatricesOpt(gridDims, domainDims, boundConds, stencil)
 
-% THIS FUNCTION WAS MADE BY OPTIMIZING makeFPMAtrices.m USING AI
+% Creates a disscretization matrix 'A' based on the 'stencil' together with a
+% matrix of distances 'ditM'
 %
-% PREPAREMATRICES_OPTIMIZED Faster equivalent of prepareMatrices.
-% MATLAB R2025b. Uses sparse triplet assembly for A and pairwise
-% periodic coordinate differences for distM.
+% INPUT:
+%   gridDims (positive integer vector) - dimensions of the discretization
+%       grid.
+%   domainDims (posistive double vector) - dimension of a domain we solve
+%       the PDE on.
+%   boundConds (string) - boundary conditions, can be one of:
+%           "Periodic"
+%           "Reflective" (NOT IMPLEMENTED)
+%   stencil (double array) - stencil of the discretization, should include
+%       the division by the stepsize. The exact values in this array are
+%       used in the matrix 'A'.
+%
+% OUTPUT:
+%   A (double matrix) - matrix of the vectorized discretization, in the
+%       sense A * rho is the discretization, if we use vectorized rho. 
+%       Its size is prod(gridDims) by prod(gridDims). 
+%       It is filled with the entries of 'stencil'.
+%   distM (double matrix) - matrix of distances. It is strucctured in the
+%       simmilar manner as 'A', meaning the (i,j)-th element is the
+%       (periodic) distance of the centers of cells corresponding to the
+%       i-th and j-th positions of the vectorized density rho.
 
 arguments
     gridDims double {mustBeInteger, mustBePositive, mustBeVector}
-    boundConds (1,1) string = "Periodic"
     domainDims double {mustBePositive, mustBeVector} = ones(size(gridDims))
+    boundConds (1,1) string = "Periodic"
     stencil double = makeStencil(gridDims, domainDims)
 end
 

@@ -456,7 +456,7 @@ if historyObtained == false
     centralFreqs = 2 * [domainDims, (stepDelay + 1) * dt];
     if smoothFlucts
         fprintf("Duplicating 'rho0' into 'rhoInitHist' and adding SMOOTH fluctuations.\n\n")
-        [rho, rhoHist] = genRhoInitHistSmooth(maxInitFlucts, rho, gridDims, stepDelay, centralFreqs);
+        [rho, rhoHist] = genRhoInitHistSmooth(maxInitFlucts, rho, stepDelay, gridDims, centralFreqs);
     else
         fprintf("Duplicating 'rho0' into 'rhoInitHist' and adding NON-SMOOTH fluctuations.\n\n")
         [rho, rhoHist] = genRhoInitHist(maxInitFlucts, rho, stepDelay);
@@ -661,7 +661,7 @@ fprintf(outputDivider())
 if constrMats
     fprintf("Constructing default discretization matrix 'A' and the distance matrix 'distM'.\n")
     fprintf("(This can take some time for larger systems and higher dimensions, so it is advised to precalculate the matrices.)\n\n")
-    [A, distM] = makeFPMatricesOpt(gridDims, boundConds, domainDims, makeStencil(gridDims, domainDims));
+    [A, distM] = makeFPMatricesOpt(gridDims, domainDims, boundConds, makeStencil(gridDims, domainDims));
 else
     A = sparse(double(expParams.A));
     distM = double(expParams.distM);

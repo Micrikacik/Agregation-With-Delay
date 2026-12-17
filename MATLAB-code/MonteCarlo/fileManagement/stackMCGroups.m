@@ -1,7 +1,7 @@
-function [] = stackMCGroups(expsParams, folderPathFunc, filePostfixFunc, startGroup, endGroup, exceptFields, fileName)
+function [] = stackMCGroups(expParamsArray, folderPathFunc, filePostfixFunc, startGroup, endGroup, exceptFields, fileName)
 
 arguments
-    expsParams (:,1) struct
+    expParamsArray (:,1) struct
     folderPathFunc function_handle
     filePostfixFunc function_handle
     startGroup double {mustBeInteger, mustBePositive} = []
@@ -10,7 +10,7 @@ arguments
     fileName (1,1) string = "MCData"
 end
 
-count = length(expsParams);
+count = length(expParamsArray);
 wBar = waitbar(0);
 
 if  isempty(endGroup)
@@ -30,8 +30,8 @@ for i_exp = 1:count
     end
     waitbar(0, wBar, wString)
 
-    params = expsParams(i_exp);
-    folderPath = folderPathFunc(params, i_exp);
+    expParams = expParamsArray(i_exp);
+    folderPath = folderPathFunc(expParams, i_exp);
 
     stackedResults = struct([]); % start as an empty struct array
     time = 0;
@@ -40,7 +40,7 @@ for i_exp = 1:count
     group = startGroup;
 
     while true
-        postfix = filePostfixFunc(params, i_exp) + "_" + MCGroupFilePostfix(group);
+        postfix = filePostfixFunc(expParams, i_exp) + "_" + MCGroupFilePostfix(group);
         filePath = MCFilePath(folderPath, fileName, postfix);
         
         filePath
@@ -66,9 +66,9 @@ for i_exp = 1:count
         % Check if parameters of the group are the same as the ones from
         % the input
         group_params = new_group_params;
-        if ~isequal(group_params, params)
+        if ~isequal(group_params, expParams)
             fprintf("Group %i of i_exp %i might have different experiment parameters from the input!\n", group, i_exp)
-            compareStructs(group_params, params, "group_" + group + "_i_exp_" + i_exp, "input")
+            compareStructs(group_params, expParams, "group_" + group + "_i_exp_" + i_exp, "input")
         end
 
         % Add results together
@@ -95,9 +95,9 @@ for i_exp = 1:count
     waitbar(1, wBar, wString)
 
     results = stackedResults; % to make the name in file correct
-    newPostfix = filePostfixFunc(params, i_exp);
+    newPostfix = filePostfixFunc(expParams, i_exp);
     newFilePath = MCFilePath(folderPath,fileName,newPostfix);
-    save(newFilePath, "params", "results", "time")
+    save(newFilePath, "expParams", "results", "time")
     fprintf("Saved file %i of %i.\n\n", i_exp, count);
 end
 

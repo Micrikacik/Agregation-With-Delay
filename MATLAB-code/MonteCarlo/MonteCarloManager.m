@@ -106,13 +106,13 @@ end
 for group = startGroup:endGroup
     % Run through all of the given experiment parameters
     for i_exp = 1:length(expParamsArray)
-        params = expParamsArray(i_exp);
-        postfix = filePostfixFunc(params, i_exp) + "_" + MCGroupFilePostfix(group);
-        params.expTitle = postfix;
+        expParams = expParamsArray(i_exp);
+        postfix = filePostfixFunc(expParams, i_exp) + "_" + MCGroupFilePostfix(group);
+        expParams.expTitle = postfix;
 
         groupSeed = (group-1) * baseGroupSeed;
         % Run parallel simulations with groupSeed
-        [results, time] = MonteCarlo(params, poolsize, groupSeed);
+        [results, time] = MonteCarlo(expParams, poolsize, groupSeed);
 
         folderPath = folderPaths(i_exp);
         filePath = MCFilePath(folderPath, fileName, postfix);
@@ -125,7 +125,7 @@ for group = startGroup:endGroup
         end
 
         tempFilePath = MCFilePath(folderPath, "TEMP_SAVE_" + fileName, postfix);
-        save(tempFilePath, 'results', 'params', "time");
+        save(tempFilePath, 'results', 'expParams', "time");
         [success, msg] = movefile(tempFilePath, filePath, "f");
         if ~success
             error("Could not save the results: %s", msg);

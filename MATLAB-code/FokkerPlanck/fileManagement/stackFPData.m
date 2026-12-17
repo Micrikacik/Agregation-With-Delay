@@ -33,14 +33,14 @@ end
 stackedPaths = keys(stacks);
 for i_path = 1:numel(stackedPaths)
     filePathStacked = stackedPaths{i_path};
-    result = struct([]);
+    results = struct([]);
     time = 0;
     expParams = struct([]);
     stackCell = stacks(filePathStacked);
     for j_part = 1:numel(stackCell{1})
-        result = [result; stackCell{1}{j_part}.result];
+        results = [results; stackCell{1}{j_part}.result];
         time = time + stackCell{1}{j_part}.time;
         expParams = [expParams; stackCell{1}{j_part}.expParams];
     end
-    save(filePathStacked, "result", "expParams", "time");
+    save(filePathStacked, "results", "expParams", "time");
 end

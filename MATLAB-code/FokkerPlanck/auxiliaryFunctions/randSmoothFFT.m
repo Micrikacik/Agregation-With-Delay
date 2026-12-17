@@ -6,8 +6,8 @@ function noise = randSmoothFFT(gridDims, centralFreqs)
 %   gridDims (positive integer) - a vector of dimensions (or just size) of
 %       the resulting noise.
 %   centralFreqs (non-negative float) - a vector of most influencial
-%       frequencies in the noise. The larger the 'centralFreqs(d)', the more
-%       oscillating will the noise be in dimension 'd'.
+%       frequencies in the noise. The larger the 'centralFreqs(d)', the 
+%       more oscillating will the noise be in dimension 'd'.
 %       If 'centralFreqs(d) == 1', then there is usually one larger hill 
 %       and one larger canyon in that direction.
 %       If 'centralFreqs(d) > 1', then the number of hills and canyons
@@ -15,15 +15,18 @@ function noise = randSmoothFFT(gridDims, centralFreqs)
 %       If 'centralFreqs(d) < 1', then only a part of a hill or a canyon is
 %       created in direction 'd', and the smaller the centralFreqs(d) the 
 %       more "stretched"/"closer to a constant" that direction becomes.
+%       Note that in this case the resulting noise will not be periodic.
 %       If 'centralFreqs(d) == 0', then the noise is constant in the
 %       direction 'd'.
 %       If the length  of 'centralFreqs' is not the same as the length of
-%       'gridDims', then it is either truncated or filled up with ones.
+%       'gridDims', then 'centralFreqs' is either truncated or filled up 
+%       with ones.
 %
 % OUTPUT:
-%   noise (non-negative float) - matrix with size 'gridDims' containing values
-%       between 0 and 1, representing "continuous" periodic noise
-%       (periodic only in the user defined directions, see 'centralFreqs').
+%   noise (non-negative float) - matrix with size 'gridDims' containing 
+%       values between 0 and 1, representing "continuous" periodic noise
+%       (period depends on the user defined directions, 
+%       see 'centralFreqs').
 
 arguments
     gridDims double {mustBeVector, mustBeInteger, mustBePositive, mustBeFinite, mustBeReal, mustBeNonempty}
@@ -84,7 +87,6 @@ if nd == 1
 else
     whiteNoise = rand(noiseDims);
 end
-
 
 % Filter frequencies
 noise = real(ifftn(fftn(whiteNoise).*H));

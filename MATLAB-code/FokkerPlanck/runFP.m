@@ -1,14 +1,14 @@
 
 % Setup before run:
 d = 1;
-stepDelays = 90;
-rngSeeds = 10;
+stepDelays = 120;
+rngSeeds = 9:10;
 poolsize = 8;
 
 [pars,fn1,fn2] = makeDelayExpsParamsFP(d, stepDelays, rngSeeds);
 
-stepDelays = 120;
-rngSeeds = 2:8;
+stepDelays = 150;
+rngSeeds = 2:7;
 pars2 = makeDelayExpsParamsFP(d, stepDelays, rngSeeds);
 
 pars = [pars; pars2];

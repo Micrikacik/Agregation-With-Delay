@@ -30,7 +30,12 @@ for i_exp = 1:count
 
     file
 
-    resultArray = load(file).result;
+    data = load(file);
+    if isfield(data, "results")
+        resultArray = data.results;
+    else
+        resultArray = data.result;
+    end
 
     for j_res = 1:numel(resultArray)
 
